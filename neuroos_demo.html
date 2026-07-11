@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NeuroOS — AI Workforce for Business Operations</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0B0E15;
+    --bg-2: #0F1420;
+    --panel: #131a28;
+    --panel-2: #171f30;
+    --border: #232c40;
+    --border-soft: #1b2233;
+    --text: #E7ECF5;
+    --muted: #7C879C;
+    --muted-2: #55617a;
+    --accent: #5B8CFF;
+    --accent-dim: #5B8CFF33;
+    --amber: #E8A33D;
+    --amber-dim: #E8A33D26;
+    --green: #34D399;
+    --green-dim: #34D39926;
+    --red: #F0616B;
+
+    --c-sales: #5B8CFF;
+    --c-hr: #B084F2;
+    --c-finance: #34D399;
+    --c-procurement: #F2A65A;
+    --c-support: #F0729B;
+    --c-knowledge: #4FD1C5;
+    --c-orch: #E7ECF5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background: radial-gradient(1200px 800px at 15% -10%, #131c30 0%, var(--bg) 55%) fixed;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background: var(--accent-dim); }
+  .wrap{ max-width: 1360px; margin: 0 auto; padding: 28px 28px 60px; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:26px; flex-wrap:wrap; gap:14px;}
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{
+    width:38px; height:38px; border-radius:10px;
+    background: linear-gradient(135deg, var(--accent), #8f6bff);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:16px; color:#0B0E15;
+    box-shadow: 0 0 0 1px #ffffff22 inset, 0 8px 24px -8px #5B8CFF88;
+  }
+  .brand-word{ font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:21px; letter-spacing:-0.02em;}
+  .brand-sub{ font-size:12px; color:var(--muted); margin-top:1px; font-family:'JetBrains Mono', monospace; letter-spacing:0.02em;}
+  .status-pill{
+    display:flex; align-items:center; gap:8px;
+    background: var(--panel); border:1px solid var(--border-soft);
+    padding:8px 14px; border-radius:100px;
+    font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--muted);
+  }
+  .dot{ width:7px; height:7px; border-radius:50%; background: var(--muted-2); transition: all .3s; }
+  .status-pill.live .dot{ background: var(--green); box-shadow:0 0 8px var(--green); animation: blink 1.4s infinite; }
+  .status-pill.live { color: var(--green); border-color:#34D39944; }
+  .status-pill.wait .dot{ background: var(--amber); box-shadow:0 0 8px var(--amber); }
+  .status-pill.wait{ color:var(--amber); border-color:#E8A33D44; }
+  @keyframes blink{ 50%{ opacity:.35; } }
+
+  /* ---------- Layout grid ---------- */
+  .grid{ display:grid; grid-template-columns: 300px 1fr 320px; gap:18px; align-items:start; }
+  @media (max-width: 1080px){ .grid{ grid-template-columns: 1fr; } }
+
+  .panel{
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--border-soft);
+    border-radius:14px;
+    padding:18px;
+  }
+  .panel h3{
+    font-family:'Space Grotesk', sans-serif; font-size:13px; font-weight:600;
+    letter-spacing:0.06em; text-transform:uppercase; color:var(--muted);
+    margin-bottom:14px; display:flex; align-items:center; justify-content:space-between;
+  }
+
+  /* ---------- Scenario picker ---------- */
+  .scenario{
+    display:flex; gap:10px; align-items:flex-start;
+    padding:12px; border-radius:10px; border:1px solid var(--border-soft);
+    background: #0d1220; cursor:pointer; margin-bottom:9px; transition: all .15s;
+  }
+  .scenario:hover{ border-color: var(--accent); background:#101a30; }
+  .scenario.active{ border-color: var(--accent); background: linear-gradient(180deg,#152040,#0f1626); box-shadow: 0 0 0 1px #5B8CFF33; }
+  .scenario .ic{ font-size:18px; line-height:1; margin-top:1px; }
+  .scenario .t{ font-size:13.5px; font-weight:600; }
+  .scenario .d{ font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.4; }
+
+  .run-btn{
+    width:100%; margin-top:6px; padding:13px; border-radius:10px; border:none;
+    background: linear-gradient(135deg, var(--accent), #7a67f0);
+    color:#0a0e18; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:14px;
+    cursor:pointer; letter-spacing:0.01em; transition: transform .12s, box-shadow .12s;
+    box-shadow: 0 10px 28px -12px #5B8CFF77;
+  }
+  .run-btn:hover:not(:disabled){ transform: translateY(-1px); }
+  .run-btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+  .doc-preview{
+    margin-top:14px; padding:12px; border-radius:10px; border:1px dashed var(--border);
+    font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--muted); line-height:1.6;
+    background:#0a0e18; white-space:pre-wrap; max-height:180px; overflow:auto;
+  }
+
+  /* ---------- Orchestration graph ---------- */
+  .graph-panel{ min-height:520px; position:relative; display:flex; flex-direction:column; }
+  .graph-stage{ position:relative; flex:1; min-height:400px; }
+  svg.connectors{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+  .hub{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:112px; height:112px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #1c2740, #0c111d);
+    border:1px solid var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; z-index:3;
+  }
+  .hub .hlabel{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:12.5px; }
+  .hub .hsub{ font-size:9px; color:var(--muted); font-family:'JetBrains Mono',monospace; margin-top:2px;}
+  .hub.active{ box-shadow: 0 0 0 1px var(--accent), 0 0 40px -6px #5B8CFF99; animation: hubpulse 1.8s infinite; }
+  @keyframes hubpulse{ 0%,100%{ box-shadow:0 0 0 1px var(--accent), 0 0 24px -8px #5B8CFF88;} 50%{ box-shadow:0 0 0 1px var(--accent), 0 0 44px -4px #5B8CFF; } }
+
+  .agent-node{
+    position:absolute; width:118px; padding:10px 10px 11px; border-radius:12px;
+    background:#0d1220; border:1px solid var(--border-soft); z-index:3;
+    text-align:center; transition: all .3s ease; transform:translate(-50%,-50%);
+  }
+  .agent-node .a-ic{ font-size:19px; }
+  .agent-node .a-name{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:11.5px; margin-top:4px; }
+  .agent-node .a-state{ font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--muted); margin-top:3px; text-transform:uppercase; letter-spacing:0.03em; }
+  .agent-node.working{ transform:translate(-50%,-50%) scale(1.08); box-shadow:0 0 0 1px var(--ac), 0 0 24px -6px var(--ac); }
+  .agent-node.working .a-state{ color: var(--ac); }
+  .agent-node.done{ border-color: var(--green); box-shadow:0 0 0 1px #34D39955; }
+  .agent-node.done .a-state{ color: var(--green); }
+  .agent-node.waiting{ border-color: var(--amber); box-shadow:0 0 0 1px #E8A33D55; }
+  .agent-node.waiting .a-state{ color: var(--amber); }
+
+  .pulse-dot{ position:absolute; width:7px; height:7px; border-radius:50%; z-index:4; pointer-events:none; }
+
+  /* ---------- Log terminal ---------- */
+  .log-panel{ display:flex; flex-direction:column; height:100%; }
+  .log-body{
+    flex:1; overflow-y:auto; font-family:'JetBrains Mono', monospace; font-size:11.5px;
+    background:#080b12; border:1px solid var(--border-soft); border-radius:10px; padding:12px;
+    max-height:430px; min-height:430px; line-height:1.65;
+  }
+  .log-line{ display:flex; gap:8px; margin-bottom:3px; opacity:0; animation: fadein .25s forwards; }
+  @keyframes fadein{ to{ opacity:1; } }
+  .log-time{ color:var(--muted-2); flex-shrink:0; }
+  .log-tag{ flex-shrink:0; font-weight:600; }
+  .log-msg{ color:#c7cee0; }
+  .log-empty{ color: var(--muted-2); font-style:italic; }
+
+  /* ---------- Ledger / confidence ---------- */
+  .ledger-row{ display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border-soft); font-size:12.5px; }
+  .ledger-row:last-child{ border-bottom:none; }
+  .ledger-label{ color:var(--muted); }
+  .conf-bar{ width:64px; height:5px; border-radius:4px; background:#1c2536; overflow:hidden; }
+  .conf-fill{ height:100%; border-radius:4px; }
+
+  /* ---------- Approval modal ---------- */
+  .overlay{
+    position:fixed; inset:0; background:#05070c99; backdrop-filter: blur(4px);
+    display:none; align-items:center; justify-content:center; z-index:50;
+  }
+  .overlay.show{ display:flex; }
+  .modal{
+    width:440px; max-width:92vw; background: linear-gradient(180deg,#161d2c,#10151f);
+    border:1px solid #E8A33D44; border-radius:16px; padding:24px;
+    box-shadow: 0 30px 80px -20px #000000cc;
+  }
+  .modal-head{ display:flex; gap:10px; align-items:flex-start; margin-bottom:14px; }
+  .modal-ic{ font-size:22px; }
+  .modal h4{ font-family:'Space Grotesk',sans-serif; font-size:16px; }
+  .modal p.sub{ font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .modal-body{ font-size:13px; color:#cfd6e4; line-height:1.6; margin-bottom:16px; }
+  .modal-body b{ color:var(--text); }
+  .modal-actions{ display:flex; gap:10px; }
+  .btn{ flex:1; padding:11px; border-radius:9px; border:none; font-weight:600; font-size:13px; cursor:pointer; font-family:'Inter',sans-serif; }
+  .btn-approve{ background: var(--green); color:#062015; }
+  .btn-reject{ background:#1c2536; color:var(--text); border:1px solid var(--border); }
+
+  /* ---------- Output panel ---------- */
+  .output-panel{ margin-top:20px; display:none; }
+  .output-panel.show{ display:block; animation: slideup .35s ease; }
+  @keyframes slideup{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:translateY(0);} }
+  .output-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .output-head h3{ font-family:'Space Grotesk',sans-serif; font-size:15px; }
+  .output-doc{
+    background:#0a0e18; border:1px solid var(--border-soft); border-radius:10px; padding:20px;
+    font-family:'JetBrains Mono', monospace; font-size:12.5px; line-height:1.75; color:#d5dbe8; white-space:pre-wrap;
+  }
+  .badge{ display:inline-flex; align-items:center; gap:5px; font-size:11px; padding:4px 10px; border-radius:100px; background:var(--green-dim); color:var(--green); font-family:'JetBrains Mono',monospace; }
+
+  .footnote{ text-align:center; color:var(--muted-2); font-size:11.5px; margin-top:36px; font-family:'JetBrains Mono',monospace; }
+
+  /* ---------- Live backend connection banner ---------- */
+  .conn-banner{
+    display:none; align-items:center; gap:10px; margin-bottom:16px; padding:11px 16px;
+    border-radius:10px; border:1px solid #F0616B55; background:#F0616B15; color:var(--red);
+    font-family:'JetBrains Mono', monospace; font-size:12px;
+  }
+  .conn-banner.show{ display:flex; }
+  .status-pill.offline .dot{ background: var(--red); box-shadow:0 0 8px var(--red); }
+  .status-pill.offline{ color:var(--red); border-color:#F0616B44; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="conn-banner" id="connBanner">⚠ Can't reach the NeuroOS backend at <code id="connBannerUrl"></code>. Start it with <code>uvicorn app.main:app --reload</code>, then this page will reconnect automatically.</div>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">N</div>
+      <div>
+        <div class="brand-word">NeuroOS</div>
+        <div class="brand-sub">AI WORKFORCE FOR BUSINESS OPERATIONS</div>
+      </div>
+    </div>
+    <div class="status-pill" id="statusPill"><div class="dot"></div><span id="statusText">System idle — awaiting request</span></div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: intake -->
+    <div class="panel">
+      <h3>Business request</h3>
+      <div id="scenarioList"></div>
+      <button class="run-btn" id="runBtn">▶ Submit to Orchestrator</button>
+      <div class="doc-preview" id="docPreview">Select a document to preview its contents…</div>
+    </div>
+
+    <!-- CENTER: orchestration graph -->
+    <div class="panel graph-panel">
+      <h3>Live agentic process <span id="taskCount" style="font-family:'JetBrains Mono',monospace; font-weight:400; text-transform:none; letter-spacing:0;"></span></h3>
+      <div class="graph-stage" id="graphStage">
+        <svg class="connectors" id="connectors"></svg>
+        <div class="hub" id="hubNode">
+          <div class="hlabel">Orchestrator</div>
+          <div class="hsub" id="hubSub">idle</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: log + ledger -->
+    <div class="panel log-panel">
+      <h3>Activity log</h3>
+      <div class="log-body" id="logBody"><div class="log-empty">Waiting for a request…</div></div>
+      <h3 style="margin-top:16px;">Decision ledger</h3>
+      <div id="ledger"><div class="ledger-row"><span class="ledger-label" style="font-style:italic;">No decisions yet</span></div></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:18px;">
+    <h3>Trust Loop <span id="autonomyRateTag" style="font-family:'JetBrains Mono',monospace; font-weight:400; font-size:12px; color:var(--muted);"></span></h3>
+
+    <div style="display:flex; align-items:center; gap:14px; margin:10px 0 14px;">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border-soft)" stroke-width="7"/>
+        <circle id="autonomyRing" cx="32" cy="32" r="26" fill="none" stroke="var(--green)" stroke-width="7"
+                stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"
+                transform="rotate(-90 32 32)" style="transition: stroke-dashoffset .6s ease;"/>
+        <text id="autonomyPct" x="32" y="37" text-anchor="middle" font-family="JetBrains Mono, monospace"
+              font-size="14" fill="var(--text)">0%</text>
+      </svg>
+      <div style="font-size:12.5px; color:var(--muted); line-height:1.5;">
+        <div><span id="autonomyCount">0</span> of <span id="autonomyTotal">0</span> decisions handled
+        without a human this session.</div>
+      </div>
+    </div>
+
+    <div id="precedentFeed" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;">
+      <div style="font-style:italic; color:var(--muted); font-size:12px;">No precedent recalled yet.</div>
+    </div>
+  </div>
+
+  <div class="output-panel panel" id="outputPanel">
+    <div class="output-head">
+      <h3 id="outputTitle">Workflow output</h3>
+      <span class="badge">✓ workflow complete</span>
+    </div>
+    <div class="output-doc" id="outputDoc"></div>
+  </div>
+
+  <div class="footnote">NeuroOS demo — connected live to the FastAPI orchestrator. Orchestration, agent routing, confidence scoring, approvals and precedent learning all run server-side; this page just renders the real event stream.</div>
+</div>
+
+<div id="autonomyToast" style="
+  position:fixed; bottom:24px; right:24px; max-width:380px; z-index:50;
+  background: linear-gradient(180deg, var(--panel), var(--panel-2));
+  border:1px solid var(--green); border-radius:12px; padding:14px 16px;
+  box-shadow: 0 12px 32px -8px #00000088; display:none; font-size:12.5px;">
+  <div style="display:flex; align-items:center; gap:8px; color:var(--green); font-weight:600; margin-bottom:6px;">
+    ⚡ Autonomously approved
+  </div>
+  <div id="autonomyToastBody" style="color:var(--text); line-height:1.5;"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-ic">⚠️</div>
+      <div>
+        <h4>Human approval required</h4>
+        <p class="sub" id="approvalPolicy">Policy threshold triggered</p>
+      </div>
+    </div>
+    <div class="modal-body" id="approvalBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-reject" id="rejectBtn">Send back</button>
+      <button class="btn btn-approve" id="approveBtn">Approve & continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   NeuroOS demo — LIVE backend wiring.
+
+   This page no longer simulates anything client-side. It:
+     1. POSTs a real business request to the FastAPI backend (/api/requests)
+     2. Opens one persistent WebSocket to /ws/live and renders the real
+        orchestration event stream (task_started, log, task_completed,
+        approval_requested, workflow_complete, plus the Trust Loop events
+        precedent_recalled / autonomy_granted / trust_spot_check)
+     3. Sends human approval decisions back to the backend
+        (POST /api/approvals/{id}/decision) and lets the server drive what
+        happens next — this page just reflects server state.
+   ========================================================================= */
+
+// ---- Backend location -----------------------------------------------------
+// Defaults to localhost:8000 (the standard `uvicorn app.main:app` address).
+// If this file is served BY the backend itself, or from another host on the
+// same machine, it still resolves correctly since only the port is fixed.
+const BACKEND_HOST = (location.hostname && location.protocol.startsWith('http')) ? location.hostname : 'localhost';
+const API_BASE = `${location.protocol === 'https:' ? 'https' : 'http'}://${BACKEND_HOST}:8000/api`;
+const WS_URL   = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${BACKEND_HOST}:8000/ws/live`;
+// Optional shared-secret auth — leave blank unless the backend sets API_KEY.
+const API_KEY = '';
+
+document.getElementById('connBannerUrl').textContent = API_BASE.replace('/api', '');
+
+async function api(path, opts = {}) {
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+  if (API_KEY) headers['X-API-Key'] = API_KEY;
+  const res = await fetch(`${API_BASE}${path}`, { ...opts, headers });
+  if (!res.ok) {
+    let detail = `${res.status} ${res.statusText}`;
+    try { const body = await res.json(); if (body.detail) detail = body.detail; } catch (e) { /* ignore */ }
+    throw new Error(detail);
+  }
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+// ---- Agent metadata (keys/names must match app/services/agents on the backend) --
+const AGENTS = {
+  sales:        { name:'Sales Agent',        icon:'💬', color:'var(--c-sales)' },
+  hr:           { name:'HR Agent',            icon:'🧑‍💼', color:'var(--c-hr)' },
+  finance:      { name:'Finance Agent',       icon:'💰', color:'var(--c-finance)' },
+  procurement:  { name:'Procurement Agent',   icon:'📦', color:'var(--c-procurement)' },
+  support:      { name:'Support Agent',       icon:'🎧', color:'var(--c-support)' },
+  knowledge:    { name:'Knowledge Agent',     icon:'📚', color:'var(--c-knowledge)' },
+};
+
+// Mirrors ORCHESTRATION_MAP in app/services/orchestrator_service.py — used
+// only to pre-lay-out the graph nicely the instant a request is submitted;
+// the actual dispatch order/behavior always comes from the server.
+const ORCHESTRATION_MAP = {
+  invoice:           ['finance', 'procurement'],
+  quote:             ['knowledge', 'sales'],
+  resume:            ['hr'],
+  purchase_request:  ['procurement', 'finance'],
+  support_ticket:    ['support', 'knowledge'],
+  generic:           ['knowledge'],
+};
+
+// Sample documents for the intake picker. `type` must be one of the backend's
+// RequestType values so the orchestrator routes it correctly.
+const SCENARIOS = [
+  {
+    id: 'invoice', type: 'invoice', icon: '🧾', title: 'Vendor Invoice',
+    desc: '$48,500 invoice from a hosting supplier',
+    reqTitle: 'Aris Cloud Infrastructure — Invoice AC-88213',
+    doc: `FROM: Aris Cloud Infrastructure Ltd.\nTO: Accounts Payable\nINVOICE #: AC-88213\nAMOUNT: $48,500.00\nDUE: Net 30\nITEMS: Q3 compute + storage overage`,
+  },
+  {
+    id: 'quote', type: 'quote', icon: '📩', title: 'Customer Quote Request',
+    desc: 'Inbound email asking for pricing on 200 licenses',
+    reqTitle: 'Brightleaf Co. — Pricing request, 200 seats',
+    doc: `FROM: procurement@brightleaf-co.com\nSUBJECT: Pricing for 200 seats — annual plan\n\nHi team, could you send a quote for 200 seats\non the annual plan, plus any volume discount\nyou can offer? Need it by Friday.`,
+  },
+  {
+    id: 'resume', type: 'resume', icon: '📄', title: 'Candidate Resume',
+    desc: 'Senior Backend Engineer application',
+    reqTitle: 'R. Okafor — Senior Backend Engineer application',
+    doc: `CANDIDATE: R. Okafor\nROLE APPLIED: Senior Backend Engineer\nEXPERIENCE: 7 yrs — Go, PostgreSQL, distributed systems\nEDUCATION: BSc Computer Science\nSOURCE: LinkedIn`,
+  },
+  {
+    id: 'po', type: 'purchase_request', icon: '🛒', title: 'Purchase Request',
+    desc: 'Engineering team requests 15 laptops',
+    reqTitle: 'Engineering Dept. — 15x dev laptops',
+    doc: `REQUESTED BY: Engineering Dept.\nITEM: 15x Laptop (dev spec, 32GB RAM)\nESTIMATED COST: $31,500\nNEEDED BY: 3 weeks`,
+  },
+  {
+    id: 'ticket', type: 'support_ticket', icon: '🎫', title: 'Support Ticket',
+    desc: '"Export to CSV is broken" — free-tier user',
+    reqTitle: 'Ticket #4471 — Export to CSV is broken',
+    doc: `TICKET #4471\nFROM: free-tier user\nSUBJECT: Export to CSV is broken\nBODY: Every time I click export, the file\ndownloads empty. Been happening 2 days.`,
+  },
+];
+
+let state = {
+  running: false,
+  selected: SCENARIOS[0],
+  currentRequestId: null,
+  currentApprovalId: null,
+  wsConnected: false,
+};
+
+// ---- DOM refs ---------------------------------------------------------
+const scenarioList = document.getElementById('scenarioList');
+const docPreview = document.getElementById('docPreview');
+const runBtn = document.getElementById('runBtn');
+const statusPill = document.getElementById('statusPill');
+const statusText = document.getElementById('statusText');
+const graphStage = document.getElementById('graphStage');
+const svg = document.getElementById('connectors');
+const hubNode = document.getElementById('hubNode');
+const hubSub = document.getElementById('hubSub');
+const logBody = document.getElementById('logBody');
+const ledger = document.getElementById('ledger');
+const outputPanel = document.getElementById('outputPanel');
+const outputTitle = document.getElementById('outputTitle');
+const outputDoc = document.getElementById('outputDoc');
+const taskCount = document.getElementById('taskCount');
+const overlay = document.getElementById('overlay');
+const approvalBody = document.getElementById('approvalBody');
+const approvalPolicy = document.getElementById('approvalPolicy');
+const connBanner = document.getElementById('connBanner');
+const approveBtn = document.getElementById('approveBtn');
+const rejectBtn = document.getElementById('rejectBtn');
+
+function renderScenarios() {
+  scenarioList.innerHTML = '';
+  SCENARIOS.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'scenario' + (state.selected.id === s.id ? ' active' : '');
+    el.innerHTML = `<div class="ic">${s.icon}</div><div><div class="t">${s.title}</div><div class="d">${s.desc}</div></div>`;
+    el.onclick = () => { if (state.running) return; state.selected = s; renderScenarios(); docPreview.textContent = s.doc; };
+    scenarioList.appendChild(el);
+  });
+}
+renderScenarios();
+docPreview.textContent = state.selected.doc;
+
+function placeAgentNodes(activeKeys) {
+  document.querySelectorAll('.agent-node').forEach(n => n.remove());
+  const rect = graphStage.getBoundingClientRect();
+  const cx = rect.width / 2, cy = rect.height / 2;
+  const radius = Math.min(rect.width, rect.height) / 2 - 70;
+  const n = activeKeys.length;
+  const positions = {};
+  activeKeys.forEach((key, i) => {
+    const angle = (-90 + (360 / n) * i) * Math.PI / 180;
+    const x = cx + radius * Math.cos(angle);
+    const y = cy + radius * Math.sin(angle);
+    positions[key] = { x, y };
+    const a = AGENTS[key];
+    const node = document.createElement('div');
+    node.className = 'agent-node';
+    node.id = 'agent-' + key;
+    node.style.setProperty('--ac', a.color);
+    node.style.left = x + 'px';
+    node.style.top = y + 'px';
+    node.innerHTML = `<div class="a-ic">${a.icon}</div><div class="a-name">${a.name}</div><div class="a-state">idle</div>`;
+    graphStage.appendChild(node);
+  });
+  return positions;
+}
+
+let agentPositions = {};
+
+function drawConnectors(positions) {
+  const rect = graphStage.getBoundingClientRect();
+  const cx = rect.width / 2, cy = rect.height / 2;
+  svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
+  svg.innerHTML = '';
+  Object.entries(positions).forEach(([key, p]) => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', cx); line.setAttribute('y1', cy);
+    line.setAttribute('x2', p.x); line.setAttribute('y2', p.y);
+    line.setAttribute('stroke', '#232c40');
+    line.setAttribute('stroke-width', '1.5');
+    line.id = 'line-' + key;
+    svg.appendChild(line);
+  });
+}
+
+function firePulse(fromXY, toXY, color, duration = 900) {
+  const dot = document.createElement('div');
+  dot.className = 'pulse-dot';
+  dot.style.background = color;
+  dot.style.boxShadow = `0 0 8px ${color}`;
+  dot.style.left = fromXY.x + 'px'; dot.style.top = fromXY.y + 'px';
+  graphStage.appendChild(dot);
+  const anim = dot.animate([
+    { transform: 'translate(-50%,-50%)', left: fromXY.x + 'px', top: fromXY.y + 'px', opacity: 1 },
+    { transform: 'translate(-50%,-50%)', left: toXY.x + 'px', top: toXY.y + 'px', opacity: 1 }
+  ], { duration, easing: 'ease-in-out' });
+  anim.onfinish = () => dot.remove();
+}
+
+function log(tag, msg, color) {
+  const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = `<span class="log-time">${time}</span><span class="log-tag" style="color:${color || 'var(--muted)'}">[${tag}]</span><span class="log-msg"></span>`;
+  line.querySelector('.log-msg').textContent = msg;
+  logBody.appendChild(line);
+  logBody.scrollTop = logBody.scrollHeight;
+}
+
+function clearLog() { logBody.innerHTML = ''; }
+
+function setLedger(rows) {
+  if (!rows.length) { ledger.innerHTML = '<div class="ledger-row"><span class="ledger-label" style="font-style:italic;">No decisions yet</span></div>'; return; }
+  ledger.innerHTML = rows.map(r => {
+    const pct = Math.round(r.confidence * 100);
+    const c = r.confidence >= 0.8 ? 'var(--green)' : (r.confidence >= 0.65 ? 'var(--amber)' : 'var(--red)');
+    return `<div class="ledger-row"><span class="ledger-label">${r.name}</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-family:'JetBrains Mono',monospace; color:${c}; font-size:11.5px;">${pct}%</span>
+        <div class="conf-bar"><div class="conf-fill" style="width:${pct}%; background:${c};"></div></div>
+      </div></div>`;
+  }).join('');
+}
+let ledgerRows = [];
+
+// ---- Trust Loop panel ---------------------------------------------------
+let autonomyStats = { total: 0, autonomous: 0 };
+
+async function refreshAutonomyStats() {
+  try {
+    const stats = await api('/trust/stats/overview');
+    autonomyStats = { total: stats.total_decisions, autonomous: stats.total_autonomous };
+    renderAutonomyGauge(stats.overall_autonomy_rate);
+    document.getElementById('autonomyCount').textContent = stats.total_autonomous;
+    document.getElementById('autonomyTotal').textContent = stats.total_decisions;
+  } catch (e) { /* backend not up yet — stays at 0 */ }
+}
+
+function renderAutonomyGauge(rate) {
+  const circumference = 163.4;
+  const ring = document.getElementById('autonomyRing');
+  ring.style.strokeDashoffset = String(circumference * (1 - rate));
+  document.getElementById('autonomyPct').textContent = `${Math.round(rate * 100)}%`;
+  document.getElementById('autonomyRateTag').textContent = rate > 0 ? '— learning live' : '';
+}
+
+function renderPrecedentCard(match, cited) {
+  const pct = Math.round((match.similarity || 0) * 100);
+  const c = match.decision === 'rejected' ? 'var(--red)' : (cited ? 'var(--green)' : 'var(--muted)');
+  const div = document.createElement('div');
+  div.style.cssText = `border:1px solid var(--border-soft); border-radius:8px; padding:8px 10px; font-size:11.5px;`;
+  div.innerHTML = `
+    <div style="display:flex; justify-content:space-between; color:${c}; font-family:'JetBrains Mono',monospace;">
+      <span>${pct}% match</span><span>${match.decision}${match.autonomous ? ' (auto)' : ''}</span>
+    </div>
+    <div style="color:var(--text); margin-top:2px;">${match.title}</div>
+    <div style="color:var(--muted); margin-top:2px;">reviewer: ${match.reviewer || '—'}</div>
+  `;
+  return div;
+}
+
+function onPrecedentRecalled(data) {
+  const feed = document.getElementById('precedentFeed');
+  feed.innerHTML = '';
+  if (!data.precedents || !data.precedents.length) {
+    feed.innerHTML = '<div style="font-style:italic; color:var(--muted); font-size:12px;">No precedent yet for this type of request — this will become one.</div>';
+    return;
+  }
+  data.precedents.forEach(p => feed.appendChild(renderPrecedentCard(p, false)));
+}
+
+function onAutonomyGranted(data) {
+  const toast = document.getElementById('autonomyToast');
+  document.getElementById('autonomyToastBody').textContent = data.reasoning;
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 6000);
+
+  const citedIds = new Set((data.precedents || []).map(p => p.id));
+  const feed = document.getElementById('precedentFeed');
+  feed.innerHTML = '';
+  (data.precedents || []).forEach(p => feed.appendChild(renderPrecedentCard(p, citedIds.has(p.id))));
+
+  log('TRUST LOOP', `Autonomous approval granted — ${data.reasoning}`, 'var(--green)');
+  refreshAutonomyStats();
+}
+
+function onTrustSpotCheck(data) {
+  log('TRUST LOOP', `🔍 Spot-check triggered: ${data.reason}`, 'var(--amber)');
+}
+
+// ---- WebSocket: the real event stream ------------------------------------
+let ws = null;
+let wsRetryDelay = 1500;
+
+function setStatusPill(mode, text) {
+  statusPill.className = 'status-pill' + (mode ? ' ' + mode : '');
+  statusText.textContent = text;
+}
+
+function connectWS() {
+  connBanner.classList.remove('show');
+  ws = new WebSocket(WS_URL);
+
+  ws.onopen = () => {
+    state.wsConnected = true;
+    wsRetryDelay = 1500;
+    connBanner.classList.remove('show');
+    if (!state.running) setStatusPill('', 'System idle — awaiting request');
+    refreshAutonomyStats();
+  };
+
+  ws.onmessage = (evt) => {
+    let msg;
+    try { msg = JSON.parse(evt.data); } catch (e) { return; }
+    handleServerEvent(msg.event, msg.data || {});
+  };
+
+  ws.onclose = () => {
+    state.wsConnected = false;
+    connBanner.classList.add('show');
+    setStatusPill('offline', 'Backend unreachable');
+    setTimeout(connectWS, wsRetryDelay);
+    wsRetryDelay = Math.min(wsRetryDelay * 1.5, 10000);
+  };
+
+  ws.onerror = () => { try { ws.close(); } catch (e) { /* onclose handles retry */ } };
+}
+connectWS();
+
+function handleServerEvent(event, data) {
+  // Trust-loop events carry request_id but should render even mid-flow;
+  // everything else we scope strictly to the request this page submitted.
+  if (data.request_id && state.currentRequestId && data.request_id !== state.currentRequestId) return;
+
+  switch (event) {
+    case 'request_status': {
+      const map = {
+        processing: ['live', 'Orchestrator running…', 'processing'],
+        awaiting_approval: ['wait', 'Waiting on human approval', 'awaiting approval'],
+        rejected: ['', 'System idle — awaiting request', 'rejected'],
+        failed: ['', 'System idle — awaiting request', 'failed'],
+        completed: ['', 'System idle — awaiting request', 'complete'],
+      };
+      const [pillMode, pillText, sub] = map[data.status] || ['live', 'Orchestrator running…', data.status];
+      setStatusPill(pillMode, pillText);
+      hubSub.textContent = sub;
+      if (data.status === 'rejected' || data.status === 'failed') {
+        hubNode.classList.remove('active');
+        overlay.classList.remove('show');
+        finishRun();
+      }
+      break;
+    }
+    case 'task_started': {
+      const node = document.getElementById('agent-' + data.agent_key);
+      const line = document.getElementById('line-' + data.agent_key);
+      const a = AGENTS[data.agent_key];
+      if (node) { node.classList.add('working'); node.querySelector('.a-state').textContent = 'working…'; }
+      if (line && a) { line.setAttribute('stroke', a.color); line.setAttribute('stroke-width', '2'); }
+      if (a && agentPositions[data.agent_key]) {
+        const rect = graphStage.getBoundingClientRect();
+        firePulse({ x: rect.width / 2, y: rect.height / 2 }, agentPositions[data.agent_key], a.color);
+      }
+      break;
+    }
+    case 'log': {
+      const a = data.agent_key ? AGENTS[data.agent_key] : null;
+      const tag = a ? a.name.split(' ')[0].toUpperCase() : 'ORCHESTRATOR';
+      const levelColor = { warn: 'var(--amber)', error: 'var(--red)', success: 'var(--green)' };
+      const color = levelColor[data.level] || (a ? a.color : 'var(--c-orch)');
+      log(tag, data.message, color);
+      break;
+    }
+    case 'task_completed': {
+      const node = document.getElementById('agent-' + data.agent_key);
+      const a = AGENTS[data.agent_key];
+      const waiting = data.status === 'waiting_approval';
+      if (node) {
+        node.classList.remove('working');
+        node.classList.add(waiting ? 'waiting' : 'done');
+        node.querySelector('.a-state').textContent = waiting ? 'needs review' : 'done';
+      }
+      if (a && agentPositions[data.agent_key]) {
+        const rect = graphStage.getBoundingClientRect();
+        firePulse(agentPositions[data.agent_key], { x: rect.width / 2, y: rect.height / 2 }, a.color, 700);
+      }
+      ledgerRows.push({ name: a ? a.name : data.agent_key, confidence: data.confidence });
+      setLedger(ledgerRows);
+      break;
+    }
+    case 'precedent_recalled':
+      onPrecedentRecalled(data);
+      break;
+    case 'autonomy_granted':
+      onAutonomyGranted(data);
+      break;
+    case 'trust_spot_check':
+      onTrustSpotCheck(data);
+      break;
+    case 'approval_requested': {
+      state.currentApprovalId = data.approval_id;
+      approvalPolicy.textContent = 'Policy threshold triggered';
+      approvalBody.innerHTML = `<b>${escapeHtml(data.reason || '')}</b>`;
+      overlay.classList.add('show');
+      break;
+    }
+    case 'approval_resolved': {
+      overlay.classList.remove('show');
+      state.currentApprovalId = null;
+      break;
+    }
+    case 'workflow_complete': {
+      hubNode.classList.remove('active');
+      hubSub.textContent = 'complete';
+      fetchAndShowDocument(data.document_id);
+      refreshAutonomyStats();
+      finishRun();
+      break;
+    }
+  }
+}
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+async function fetchAndShowDocument(documentId) {
+  if (!documentId) return;
+  try {
+    const doc = await api(`/documents/${documentId}`);
+    outputTitle.textContent = `Generated: ${doc.title}`;
+    outputDoc.textContent = doc.content;
+    outputPanel.classList.add('show');
+    outputPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (e) {
+    log('ORCHESTRATOR', `Could not load generated document: ${e.message}`, 'var(--red)');
+  }
+}
+
+function finishRun() {
+  state.running = false;
+  state.currentRequestId = null;
+  runBtn.disabled = false;
+  if (state.wsConnected) setStatusPill('', 'System idle — awaiting request');
+}
+
+// ---- Submit a request -----------------------------------------------------
+async function runWorkflow() {
+  if (state.running) return;
+  const sc = state.selected;
+
+  state.running = true;
+  runBtn.disabled = true;
+  outputPanel.classList.remove('show');
+  clearLog();
+  setLedger([]);
+  ledgerRows = [];
+  overlay.classList.remove('show');
+
+  const activeKeys = ORCHESTRATION_MAP[sc.type] || ['knowledge'];
+  agentPositions = placeAgentNodes(activeKeys);
+  drawConnectors(agentPositions);
+  taskCount.textContent = `— ${activeKeys.length} task${activeKeys.length > 1 ? 's' : ''} routed`;
+  hubNode.classList.add('active');
+  hubSub.textContent = 'submitting';
+  setStatusPill('live', 'Submitting to orchestrator…');
+  log('ORCHESTRATOR', `Submitting request: "${sc.reqTitle}"`, 'var(--c-orch)');
+
+  try {
+    const req = await api('/requests', {
+      method: 'POST',
+      body: JSON.stringify({ type: sc.type, title: sc.reqTitle, raw_content: sc.doc, source: 'dashboard-demo' }),
+    });
+    state.currentRequestId = req.id;
+    log('ORCHESTRATOR', `Request accepted (id ${req.id.slice(0, 8)}…) — awaiting orchestration events`, 'var(--c-orch)');
+  } catch (e) {
+    log('ORCHESTRATOR', `Failed to submit request: ${e.message}`, 'var(--red)');
+    hubNode.classList.remove('active');
+    hubSub.textContent = 'idle';
+    finishRun();
+  }
+}
+
+async function decideApproval(approve) {
+  if (!state.currentApprovalId) { overlay.classList.remove('show'); return; }
+  const id = state.currentApprovalId;
+  approveBtn.disabled = true; rejectBtn.disabled = true;
+  try {
+    await api(`/approvals/${id}/decision`, {
+      method: 'POST',
+      body: JSON.stringify({ approve, reviewer: 'Demo Reviewer' }),
+    });
+    log('HUMAN', approve ? 'Approved by Demo Reviewer' : 'Rejected by Demo Reviewer', approve ? 'var(--green)' : 'var(--red)');
+  } catch (e) {
+    log('HUMAN', `Decision failed to submit: ${e.message}`, 'var(--red)');
+  } finally {
+    approveBtn.disabled = false; rejectBtn.disabled = false;
+    overlay.classList.remove('show');
+  }
+}
+
+approveBtn.addEventListener('click', () => decideApproval(true));
+rejectBtn.addEventListener('click', () => decideApproval(false));
+runBtn.addEventListener('click', runWorkflow);
+</script>
+</body>
+</html>
